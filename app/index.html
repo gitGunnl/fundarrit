@@ -5,6 +5,7 @@
 <title>Stutt Sagt</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="adapter.js"></script>
+<script defer src="recovery.js"></script>
 <script defer src="app.js"></script>
 <header><strong><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 15v6m6-12v18m6-23v28m6-20v12m6-9v6"/></svg>Stutt Sagt</strong><a href="#history" id="count">Mínir fundir</a></header>
 <main>
@@ -13,6 +14,7 @@
 <h1 id="heading">Fest fundin á blað</h1>
 <p>Tak upp ella vel eina ljóðfílu og send hana sjálv/ur til ChatGPT Work. Fá fundarfrásøgn, avgerðir, uppgávur og alt, sum varð sagt, á skrift.</p>
 <p id="offline" role="status" hidden>Sambandið er farið. Tú kanst framvegis taka upp og taka ljóðið niður. Halt síðuna opna. Bíða við at senda ljóðið til ChatGPT, til sambandið er aftur.</p>
+<p id="backup"></p>
 <div id="capture">
 <div id="wave" aria-hidden="true"></div>
 <p id="level" role="status" hidden></p>
@@ -23,7 +25,7 @@
 <button id="upload">↑ &nbsp; Vel ljóðfílu</button>
 <input hidden type="file" id="file" accept="audio/*,.m4a,.webm,.mp3,.wav,.ogg,.mp4">
 </div>
-<p id="hint">Fá samtykki frá øllum, áðrenn tú tekur upp ella deilir ljóð. Halt síðuna opna og skíggjan tendraðan. Um tú dagførir síðuna ella letur hana aftur, missir tú upptøkuna.</p>
+<p id="hint">Fá samtykki frá øllum, áðrenn tú tekur upp ella deilir ljóð. Halt síðuna opna og skíggjan tendraðan. Ljóðið verður goymt í hesum kaganum, til tú strikar tað. Onnur, sum brúka sama kagaprofil, kunnu hoyra tað.</p>
 </div>
 <div id="review" hidden>
 <label for="name">Heiti á fundi</label>
@@ -31,7 +33,7 @@
 <div id="sound">
 <audio controls></audio>
 <div class="row"><a id="download" class="button">Tak ljóð niður</a><button id="reset">Byrja av nýggjum</button></div>
-<p>Ljóðið hvørvur av síðuni, tá ið tú byrjar av nýggjum ella letur síðuna aftur. Tak ljóðið niður fyrst.</p>
+<p>Tak ljóðið niður, áðrenn tú fert av síðuni. Ljóðfílur, sum tú sjálv/ur velur, verða ikki goymdar í kaganum.</p>
 </div>
 <details open id="manual">
 <summary>Brúka ChatGPT Work</summary>
@@ -44,6 +46,11 @@
 </div>
 <button hidden id="new">Nýggjur fundur</button><button id="onlyJson" class="text">Les svar frá ChatGPT inn</button>
 <p role="status" id="status"></p>
+</section>
+<section id="recovery" hidden>
+<h2>Goymdar upptøkur</h2>
+<p>Her finnur tú eisini upptøkur, sum vórðu avbrotnar. Síðstu sekundini kunnu mangla. Tak ljóðið niður og lurta eftir tí, áðrenn tú strikar tað. Upptøkurnar hvørva, um tú strikar dátur fyri síðuna.</p>
+<div id="recoveryList"></div>
 </section>
 <section id="result" hidden>
 <small>UPPSKOT</small>

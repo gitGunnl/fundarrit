@@ -27,6 +27,7 @@ for(let n=0;n<65;n++){
 }
 function review(file){
   audioFile = file;
+  $('#recoveryList').classList.toggle('reviewing',!!file);
   $('#capture').hidden = $('#onlyJson').hidden = true;
   $('#review').hidden = $('#new').hidden = false;
   $('#sound').hidden = !file;
@@ -42,7 +43,12 @@ function review(file){
 }
 $('#onlyJson').onclick = () => review(null);
 $('#new').onclick = $('#reset').onclick = () => {
-  if(audioFile && !confirm('Hevur tú tikið ljóðið niður? Tað verður nú strikað av síðuni.')) return;
+  if(audioFile && !confirm('Hevur tú tikið ljóðið niður?')) return;
+  resetReview();
+};
+function resetReview(){
+  recovery.reset();
+  document.querySelector('#recoveryList').classList.remove('reviewing');
   audioFile = null;
   $('audio').pause();
   $('audio').removeAttribute('src');
@@ -71,13 +77,14 @@ function monitor(stream, recorder){
   const history = new Float32Array(wave.children.length);
   const track = stream.getAudioTracks()[0];
   try{
-    context = new AudioContext();
+    try{context = new AudioContext({sampleRate:16000})}catch{context = new AudioContext()}
     analyser = context.createAnalyser();
     analyser.fftSize = 2048;
     samples = new Float32Array(analyser.fftSize);
     source = context.createMediaStreamSource(stream);
     source.connect(analyser);
   }catch{analyser = null}
+  const backup = recovery.start(context,source,recorder);
   async function visible(){
     if(document.hidden || recorder.state==='inactive') return;
     if(context?.state==='suspended') context.resume().catch(()=>showLevel('Ljóðmátarin virkar ikki.',true));
@@ -140,7 +147,7 @@ function monitor(stream, recorder){
   document.addEventListener('visibilitychange',visible);
   sample();
   const interval = setInterval(sample,65);
-  return () => {
+  return {backup, close(){
     clearInterval(interval);
     document.removeEventListener('visibilitychange',visible);
     lock?.release();
@@ -151,7 +158,7 @@ function monitor(stream, recorder){
     for(const bar of wave.children) bar.style.removeProperty('transform');
     level.hidden = true;
     level.textContent = '';
-  };
+  }};
 }
 record.onclick = async () => {
   if(recording){
@@ -161,35 +168,45 @@ record.onclick = async () => {
   }
   if(!confirm('Hava øll givið samtykki til upptøkuna?')) return;
   record.disabled = $('#upload').disabled = $('#onlyJson').disabled = true;
+  $('#recovery').inert = true;
   let stream;
   try{
     stream = await navigator.mediaDevices.getUserMedia({audio:true});
     const recorder = new MediaRecorder(stream);
     const chunks = [];
-    let cleanup = () => {}, interrupted = false, elapsed = 0, runningSince = performance.now();
+    let monitorState, interrupted = false, elapsed = 0, runningSince = performance.now();
     recorder.ondataavailable = event => {if(event.data.size) chunks.push(event.data)};
     recorder.onerror = () => interrupted = true;
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
       clearInterval(timer);
-      cleanup();
+      monitorState?.close();
       tracksOff(stream);
-      recording = null;
+
       pause.onclick = null;
       pause.hidden = true;
       $('#upload').hidden = $('#onlyJson').hidden = false;
       record.innerHTML = '<i></i>Tak upp';
-      record.disabled = $('#upload').disabled = $('#onlyJson').disabled = false;
-      if(!chunks.length) return statusMessage('Einki ljóð varð goymt.');
-      const type = chunks[0].type || recorder.mimeType;
+      record.disabled = true;
+      const type = chunks[0]?.type || recorder.mimeType;
       const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
-      review(new File(chunks,'Fundur '+date(start)+'.'+ext,{type}));
+      const file = chunks.length ? new File(chunks,'Fundur '+new Date(start).toLocaleString('da-DK').replaceAll(':','-')+'.'+ext,{type}) : null;
+      recording = null;
+      if(file) review(file);
+      else statusMessage('Einki ljóð varð tikið upp.');
+      $('#new').disabled = $('#reset').disabled = true;
+      try{
+        await monitorState?.backup.finish(interrupted ? null : file);
+      }finally{
+        $('#new').disabled = $('#reset').disabled = false;
+        record.disabled = $('#upload').disabled = $('#onlyJson').disabled = false;
+      }
       if(interrupted) statusMessage('Upptøkan varð avbrotin. Kanna ljóðið.');
     };
     recorder.start(5000);
     const start = Date.now();
     recording = recorder;
     statusMessage('');
-    cleanup = monitor(stream,recorder);
+    monitorState = monitor(stream,recorder);
     $('#upload').hidden = $('#onlyJson').hidden = true;
     pause.hidden = pause.disabled = false;
     pause.textContent = 'Halt steðg';
@@ -200,11 +217,13 @@ record.onclick = async () => {
     pause.onclick = () => {
       if(recorder.state==='recording'){
         recorder.pause();
+        monitorState.backup.signal('pause');
         elapsed += performance.now()-runningSince;
         runningSince = null;
         pause.textContent = 'Halt fram';
       }else if(recorder.state==='paused'){
         recorder.resume();
+        monitorState.backup.signal('resume');
         runningSince = performance.now();
         pause.textContent = 'Halt steðg';
       }
@@ -216,8 +235,9 @@ record.onclick = async () => {
     if(stream) tracksOff(stream);
     $('#upload').disabled = $('#onlyJson').disabled = false;
     statusMessage('Fekk ikki tikið upp. Kanna loyvið til mikrofonina ella vel eina ljóðfílu.');
-  }finally{record.disabled = false}
+  }finally{record.disabled = false;$('#recovery').inert = false}
 };
+recovery.refresh();
 window.addEventListener('beforeunload',event=>{
   if(recording || audioFile){event.preventDefault();event.returnValue = true}
 });
