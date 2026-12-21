@@ -1,4 +1,4 @@
-# Fundarrit
+# Stutt Sagt
 
 A private Faroese meeting notebook for ChatGPT Sites, by [Vitlíkisstovan](https://vitlikisstovan.fo/). This repository is an implementation reference. The [reference page](https://gitgunnl.github.io/fundarrit/) accepts no recordings.
 
@@ -9,6 +9,10 @@ Create a new **private** static ChatGPT Site. Use the public [source bundle](htt
 ## Recorder behavior
 
 Use a scrolling 65-bar history of measured microphone levels. Show elapsed recording time excluding pauses. Warn about a muted microphone, three seconds of silence or very low input, and peaks near clipping. Keep status text usable with reduced motion. If vibration is supported and explicitly enabled, request one brief 25 ms pulse when sound returns after three quiet seconds, at most once per 15 seconds. Never play feedback through speakers. Request a screen wake lock when supported. Release the microphone, meter and wake lock on stop. Save the audio before leaving the page.
+
+## Connection loss
+
+Once loaded, the open tab records in memory. Capture, playback and local download have no network dependency. Keep the page open and the screen awake. Display an advisory when the browser reports offline, without disabling controls. A refresh, browser eviction or crash can lose unsaved audio. There is no automatic recovery after a reload. Download before switching apps. If a ChatGPT upload fails, check the conversation and retry with the saved file when connected.
 
 ## Audio workflow
 

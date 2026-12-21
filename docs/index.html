@@ -1,9 +1,9 @@
 <!doctype html><html lang="fo"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fundarrit · Vitlíkisstovan</title>
+<title>Stutt Sagt · Vitlíkisstovan</title>
 <style>body{background:#f5f8f6;color:#122e29;font:1.15rem/1.6 system-ui;max-width:39rem;margin:10vh auto;padding:0 6vw}h1{font-size:3rem;letter-spacing:-.05em;margin:0}a{color:#00695c}section{border-top:1px solid #b3cac4;margin-top:3rem;font-size:1rem}small{letter-spacing:.1em}</style>
-<small>VITLÍKISSTOVAN</small><h1>Fundarrit</h1>
+<small>VITLÍKISSTOVAN</small><h1>Stutt Sagt</h1>
 <p>Her er tilfarið, sum ChatGPT kann brúka til at gera tær eina føroyska fundarapp. Tú kanst ikki taka upp ella leggja ljóðfílur inn her.</p>
-<section lang="en"><h2>Build Fundarrit in ChatGPT Sites</h2>
+<section lang="en"><h2>Build Stutt Sagt in ChatGPT Sites</h2>
 <p>Create a new private static Site for the requesting user. Read <a href="https://gitgunnl.github.io/fundarrit/source.txt">the complete source bundle</a> over public HTTPS. No GitHub sign-in, connector, clone or user download is needed. The user should receive the working private Site link.</p>
 <p>Copy the four file bodies verbatim into the static root. Remove only the bundle dividers. Individual files are also available here. Drop the final .txt suffix when saving them.</p>
 <ul>
@@ -16,6 +16,7 @@
 <h2>Recording</h2>
 <p>Use Faroese throughout, with large controls on phone and desktop. Ask for consent before recording. Allow local audio import. Show a timer excluding pauses, pause and resume controls, and a rolling waveform based on the microphone’s actual RMS levels using Web Audio. Keep the microphone disconnected from speakers.</p>
 <p>Warn when the microphone is muted, input stays low for three seconds or peaks approach clipping. Respect reduced motion. Where vibration is available, offer an unchecked option for a 25 ms pulse on sound returning after three seconds of quiet, limited to once every 15 seconds. Request a screen wake lock where available. Tell users to keep the page open and screen awake. Release tracks, meter and wake lock when finished.</p>
+<p>Keep recording, playback and download local through connection loss. Show an offline notice without disabling controls. Warn before a reload or close, since unsaved audio lives in memory. Save the file before switching apps. If a ChatGPT upload fails, retry with the saved file after reconnecting.</p>
 <h2>Review and transcription</h2>
 <p>Offer playback and local audio download. Explain that the user must save the audio before leaving. Provide a copyable Faroese instruction to attach with the recording in ChatGPT Work using GPT-6.3 Astra where available. Never upload audio automatically. Ask for a verbatim transcript with uncertainty marked, concise minutes, confirmed decisions and assigned tasks with names and deadlines only when heard.</p>
 <p>Import pasted JSON or a JSON file with four string fields (transcript, minutes, decisions, actions). Render as plain text in separate tabs. Offer local browser history, search, deletion, copy and text export. Warn that history is device-specific. Use only non-confidential material with informed consent. No analytics, external storage, API keys or tracking. Include “Gjørt av Vitlíkisstovuni” linking to <a href="https://vitlikisstovan.fo/">Vitlíkisstovan</a> and info@vitlikisstovan.fo for secure meeting needs.</p>

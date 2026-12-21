@@ -1,5 +1,11 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
+function updateConnection(){
+  $('#offline').hidden = navigator.onLine;
+}
+window.addEventListener('offline',updateConnection);
+window.addEventListener('online',updateConnection);
+updateConnection();
 const labels = {minutes:'Fundarfrásøgn',decisions:'Avgerðir',actions:'Uppgávur',transcript:'Uppskrift'};
 const keys = Object.keys(labels);
 const prefix = 'fundarrit.v1.';
