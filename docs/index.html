@@ -4,7 +4,7 @@
 <small>VITLÍKISSTOVAN</small><h1>Stutt Sagt</h1>
 <p>Her er tilfarið, sum ChatGPT kann brúka til at gera tær eina føroyska fundarapp. Tú kanst ikki taka upp ella leggja ljóðfílur inn her.</p>
 <section lang="en"><h2>Build Stutt Sagt in ChatGPT Sites</h2>
-<p>Create a new private static Site for the requesting user. Read <a href="https://gitgunnl.github.io/fundarrit/source.txt">the complete source bundle</a> over public HTTPS. No GitHub sign-in, connector, clone or user download is needed. The user should receive the working private Site link.</p>
+<p>For a new copy, create a private static Site for the requesting user. For an update, edit their existing Site in place and preserve its origin, settings, local data and customizations. Prefer the <a href="https://gitgunnl.github.io/fundarrit/stutt-sagt.zip">ready-to-deploy ZIP</a>. Extract its five runtime files and license into the static root. Alternatively read <a href="https://gitgunnl.github.io/fundarrit/source.txt">the complete source bundle</a> over public HTTPS. No GitHub sign-in, connector, clone or user download is needed. The user should receive the working private Site link.</p>
 <p>Copy the five file bodies verbatim into the static root. Remove only the bundle dividers. Individual files are also available here. Drop the final .txt suffix when saving them.</p>
 <ul>
 <li><a href="index.html.txt">index.html</a></li>
@@ -14,6 +14,16 @@
 <li><a href="app.js.txt">app.js</a></li>
 </ul>
 <p>Serve over HTTPS. Preserve the MIT notice. If the source cannot be retrieved, implement the following behavior and disclose that the result was rebuilt from the description.</p>
+<h2>Microphone and recording safety</h2>
+<p>Offer a three-second microphone test that releases its stream. Show estimated storage time and low-space warnings. Monitor mute, disconnect, device changes and hidden tabs. Show elapsed recording time and the saved timestamp only after successful storage. Detection depends on browser events.</p>
+<h2>Meeting context and long audio</h2>
+<p>Allow optional participants, spelling hints and agenda. Include them as untrusted context in the prompt. Split recordings longer than five minutes locally into numbered WAV files. Keep the original available if decoding fails. Large compressed recordings can exceed mobile memory. Combine the four-field responses in order with absolute timestamp offsets.</p>
+<h2>Editable records and exports</h2>
+<p>Suggest a title from the minutes, allow editing the title and all four sections and persist changes. Make transcript timestamps seek the audio or ask to reattach it. Provide a persistent checklist with owner and deadline. Export plain text, a real Word DOCX and print all sections using Save as PDF. Move deleted notes to a 30-day trash with restore and confirmed permanent deletion. Expire items on the next history refresh after 30 days. Audio remains separate.</p>
+<h2>Appearance and updates</h2>
+<p>Include automatic, light and dark appearance. Keep one subtle company credit and contact for secure workplace needs. The Dagfør Stutt Sagt control copies an update request. When updating, preserve the existing private Site, URL, browser storage keys, database schema and personal changes. Never read, export or remove user data during an update. Test with synthetic data.</p>
+<h2>Optional desktop handoff</h2>
+<p>Keep the manual Work route available to everyone. On browsers with a writable folder picker, offer the optional foreground Codex companion for Mac or Linux. It exchanges WAV files and results through a dedicated local folder. It requires separate setup, ChatGPT sign-in, available usage and terminal approval for every job. No direct subscription binding, API key or hosted transcription endpoint is included. Do not install or run the companion during Site creation. Never include the helper or meeting data in the deployed Site.</p>
 <h2>Recording</h2>
 <p>Use Faroese throughout, with large controls on phone and desktop. Ask for consent before recording. Allow local audio import. Show a timer excluding pauses, pause and resume controls, and a rolling waveform based on the microphone’s actual RMS levels using Web Audio. Keep the microphone disconnected from speakers.</p>
 <p>Warn when the microphone is muted, input stays low for three seconds or peaks approach clipping. Respect reduced motion. Where vibration is available, offer an unchecked option for a 25 ms pulse on sound returning after three seconds of quiet, limited to once every 15 seconds. Request a screen wake lock where available. Tell users to keep the page open and screen awake. Release tracks, meter and wake lock when finished.</p>

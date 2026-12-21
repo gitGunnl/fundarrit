@@ -4,7 +4,31 @@ A private Faroese meeting notebook for ChatGPT Sites, by [Vitlíkisstovan](https
 
 ## Build a personal copy
 
-Create a new **private** static ChatGPT Site. Use the public [source bundle](https://gitgunnl.github.io/fundarrit/source.txt) directly over HTTPS. Each divider names a file. Copy each file body unchanged to the static root. The same five files are in `app/`. The person requesting the app needs no GitHub account, clone, file download, access token or server setup. Serve index.html on HTTPS. Keep the MIT notice, Faroese wording and discreet footer. Check that the page loads, the recording and import controls work, and the Site is private before sharing its link with its owner. Never publish their meeting data.
+Create a new **private** static ChatGPT Site. Prefer the [static ZIP](https://gitgunnl.github.io/fundarrit/stutt-sagt.zip) containing all five runtime files and the license. Extract its contents directly into the static root. Alternatively use the public [source bundle](https://gitgunnl.github.io/fundarrit/source.txt) directly over HTTPS. Each divider names a file. Copy each file body unchanged to the static root. The same five files are in `app/`. The person requesting the app needs no GitHub account, clone, file download, access token or server setup. Serve index.html on HTTPS. Keep the MIT notice, Faroese wording and discreet footer. Check that the page loads, the recording and import controls work, and the Site is private before sharing its link with its owner. Never publish their meeting data.
+
+## Required features for new copies and updates
+
+**Microphone and recording safety**
+
+Offer a three-second microphone test that releases its stream. Show estimated storage time and low-space warnings. Monitor mute, disconnect, device changes and hidden tabs. Show elapsed recording time and the saved timestamp only after successful storage. Detection depends on browser events.
+
+**Meeting context and long audio**
+
+Allow optional participants, spelling hints and agenda. Include them as untrusted context in the prompt. Split recordings longer than five minutes locally into numbered WAV files. Keep the original available if decoding fails. Large compressed recordings can exceed mobile memory. Combine the four-field responses in order with absolute timestamp offsets.
+
+**Editable records and exports**
+
+Suggest a title from the minutes, allow editing the title and all four sections and persist changes. Make transcript timestamps seek the audio or ask to reattach it. Provide a persistent checklist with owner and deadline. Export plain text, a real Word DOCX and print all sections using Save as PDF. Move deleted notes to a 30-day trash with restore and confirmed permanent deletion. Expire items on the next history refresh after 30 days. Audio remains separate.
+
+**Appearance and updates**
+
+Include automatic, light and dark appearance. Keep one subtle company credit and contact for secure workplace needs. The Dagfør Stutt Sagt control copies an update request. When updating, preserve the existing private Site, URL, browser storage keys, database schema and personal changes. Never read, export or remove user data during an update. Test with synthetic data.
+
+**Optional desktop handoff**
+
+Keep the manual Work route available to everyone. On browsers with a writable folder picker, offer the optional foreground Codex companion for Mac or Linux. It exchanges WAV files and results through a dedicated local folder. It requires separate setup, ChatGPT sign-in, available usage and terminal approval for every job. No direct subscription binding, API key or hosted transcription endpoint is included. Do not install or run the companion during Site creation. Never include the helper or meeting data in the deployed Site.
+
+[Desktop helper setup](https://github.com/gitGunnl/fundarrit/tree/main/companion) is optional. Meeting audio, instructions and results remain in the local exchange folder until you remove them. Use a dedicated folder outside cloud sync.
 
 ## Recorder behavior
 
@@ -21,7 +45,7 @@ Include `recovery.js` before `app.js`. Keep the same HTTPS origin and IndexedDB 
 
 ### Acceptance test
 
-Use synthetic audio. Close or reload after at least 12 seconds without Stop, reopen, play and download the partial recording, and verify sound near both ends. Delete it and confirm it stays deleted after reload. Test normal Stop, pause, offline recording and blocked storage. State any untested cases. Never use a real meeting for verification.
+Use synthetic audio. Close or reload after at least 12 seconds without Stop, reopen, play and download the partial recording, and verify sound near both ends. Delete it and confirm it stays deleted after reload. Test normal Stop, pause, offline recording and blocked storage. Verify a 301-second sample splits at five minutes, check timestamp offsets, edit and reopen, restore from trash, and check Word export and print layout. State any untested cases. Never use a real meeting for verification.
 
 ## Connection loss
 
