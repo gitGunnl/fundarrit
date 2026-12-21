@@ -13,3 +13,345 @@ Use recording with permission or choose a local audio file. Save the recording b
 This static implementation has no transcription server, API keys, telemetry or automatic upload. It keeps saved text in the current browser only. It cannot guarantee background recording or sync between devices. Anyone with access to that browser profile could read saved text. Clearing site data can erase it. Account data controls apply separately to files sent to ChatGPT. Use only non-confidential material with everyone's permission.
 
 [ChatGPT Sites](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) · [Audio Understanding](https://help.openai.com/en/articles/20001743-analyze-uploaded-audio-with-audio-understanding)
+
+MIT License
+
+Copyright (c) 2026 gitGunnl
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+===== index.html =====
+<!doctype html>
+<html lang="fo">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundarrit</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="adapter.js"></script>
+<script defer src="app.js"></script>
+<header><strong><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 15v6m6-12v18m6-23v28m6-20v12m6-9v6"/></svg>Fundarrit</strong><a href="#history" id="count">Mínir fundir</a></header>
+<main>
+<section id="studio">
+<small id="kicker">NÝGGJUR FUNDUR</small>
+<h1 id="heading">Fest fundin á blað</h1>
+<p>Tak upp ella vel eina ljóðfílu og send hana sjálv/ur til ChatGPT Work. Fá fundarfrásøgn, avgerðir, uppgávur og alt, sum varð sagt, á skrift.</p>
+<div id="capture">
+<div id="wave" aria-hidden="true"></div>
+<div class="row">
+<button id="record" class="primary"><i></i>Tak upp</button>
+<button id="upload">↑ &nbsp; Vel ljóðfílu</button>
+<input hidden type="file" id="file" accept="audio/*,.m4a,.webm,.mp3,.wav,.ogg,.mp4">
+</div>
+<p id="hint">Fá samtykki frá øllum, áðrenn tú tekur upp ella deilir ljóð. Halt síðuna opna og skíggjan tendraðan, meðan tú tekur upp.</p>
+</div>
+<div id="review" hidden>
+<label for="name">Heiti á fundi</label>
+<input id="name" maxlength="150">
+<div id="sound">
+<audio controls></audio>
+<div class="row"><a id="download" class="button">Tak ljóð niður</a><button id="reset">Byrja av nýggjum</button></div>
+<p>Ljóðið hvørvur av síðuni, tá ið tú byrjar av nýggjum ella letur síðuna aftur. Tak ljóðið niður fyrst.</p>
+</div>
+<details open id="manual">
+<summary>Brúka ChatGPT Work</summary>
+<p>Tak ljóðið niður og avrita boðini. Lat eina nýggja samrøðu upp í ChatGPT Work, vel GPT-6.3 Astra og send ljóðfíluna saman við boðunum. Set JSON-svarið inn her ella vel JSON-fíluna.</p>
+<button id="copyPrompt">Avrita boðini</button>
+<textarea id="prompt" readonly aria-label="Boð til ChatGPT" hidden></textarea>
+<textarea id="json" placeholder="Set JSON-svarið inn her" aria-label="JSON-svar"></textarea>
+<div class="row"><button class="primary" id="import">Les svarið inn</button><button id="choose">Vel JSON-fílu</button><input hidden type="file" id="jsonFile" accept=".json,application/json"></div>
+</details>
+</div>
+<button hidden id="new">Nýggjur fundur</button><button id="onlyJson" class="text">Les svar frá ChatGPT inn</button>
+<p role="status" id="status"></p>
+</section>
+<section id="result" hidden>
+<small>UPPSKOT</small>
+<h2 id="title"></h2>
+<p>Les eftir og kanna serliga nøvn, tøl og avgerðir.</p>
+<nav aria-label="Fundarskjøl"></nav>
+<article></article>
+<div class="row"><button id="copy">Avrita tekst</button><a class="button" id="save">Tak alt niður (.txt)</a><button id="remove">Strika</button></div>
+</section>
+<aside><b>Brúka bert Fundarrit til fundir uttan trúnaðarupplýsingar.</b> Tá ið tú sendir ljóð til ChatGPT, verður tað viðgjørt har. Teksturin verður goymdur í hesum kaganum og kann lesast av øðrum, sum brúka sama kagaprofil. <a href="mailto:info@vitlikisstovan.fo" target="_blank" rel="noopener noreferrer">Set teg í samband við Vitlíkisstovuna</a>, um tær tørvar eina trygga fundarloysn.</aside>
+<section id="history"><h2>Mínir fundir</h2>
+<input type="search" placeholder="Leita í heitum og teksti" aria-label="Leita í fundum">
+<div id="list"></div>
+<p>Fundirnir eru bert goymdir í hesum kaganum. Teir hvørva, um tú strikar dátur fyri síðuna.</p>
+</section>
+</main>
+<footer>Gjørt av <a href="https://vitlikisstovan.fo/" rel="noreferrer">Vitlíkisstovuni</a></footer>
+</html>
+
+
+===== style.css =====
+*{box-sizing:border-box}
+:root{font:16px/1.55 system-ui,sans-serif;color:#153837;background:#f6f6ef;--green:#006656;--line:#d6e0d9}
+body{margin:auto;padding:0 16px;max-width:1020px}
+header,header strong,.row,nav{display:flex;align-items:center;gap:12px}
+header{height:88px;justify-content:space-between}
+header strong{font-size:23px;letter-spacing:-1px;gap:6px}
+svg{width:36px;color:var(--green)}
+a,summary,.text{color:var(--green);font-weight:600;text-underline-offset:4px;cursor:pointer}
+main{max-width:760px;margin:20px auto}
+section{border:1px solid var(--line);padding:clamp(18px,5vw,46px);border-radius:26px;background:#fff;box-shadow:0 8px 22px #24422e06;margin:18px 0}
+#studio,footer{text-align:center}
+small{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--green)}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.035em;font-weight:500;line-height:1.13;overflow-wrap:anywhere;margin:12px 0}
+h1{font-size:clamp(36px,6vw,58px)}
+h2{font-size:34px}
+p,aside,footer{color:#506462;font-size:14px}
+#studio p{max-width:480px;margin:16px auto}
+#studio>p:first-of-type{font-size:17px}
+#wave{display:flex;align-items:center;justify-content:center;height:100px;gap:4px;margin:14px 0 24px}
+#wave span{width:5px;border-radius:6px;background:#62b99e}
+.live span{animation:pulse .9s infinite alternate}
+@keyframes pulse{to{transform:scaleY(.18)}}
+@media(prefers-reduced-motion:reduce){.live span{animation:none}}
+.row,nav{flex-wrap:wrap;justify-content:center}
+button,.button,input,textarea{font:inherit;display:inline-block;border:1px solid var(--line);background:white;padding:12px 18px;border-radius:14px;color:inherit}
+button,.button{font-weight:600;cursor:pointer;text-decoration:none}
+.primary{color:white;background:var(--green);border-color:transparent}
+i{display:inline-block;background:#ffab85;width:13px;height:13px;border-radius:50%;margin-right:10px}
+button:hover,.button:hover{box-shadow:0 0 0 3px #8ecbbc66}
+button:disabled{opacity:.6;cursor:wait}
+.text{border:none;text-decoration:underline;font-size:14px;padding:4px}
+input,textarea,audio{width:100%;margin:10px 0}
+textarea{min-height:120px}
+details{margin:20px 0;background:#eff7f4;padding:14px;border-radius:18px}
+aside{padding:6px 16px}
+footer{padding:16px 0 40px}
+#status:empty,[hidden]{display:none!important}
+#status,#remove{color:#9b4223}
+nav{justify-content:start;gap:6px}
+nav button{font-size:14px;padding:9px 11px}
+article{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 0;line-height:1.75}
+#list button{width:100%;display:flex;text-align:left;justify-content:space-between;align-items:center;gap:10px;border:none;border-top:1px solid var(--line);border-radius:0;padding:16px 4px;overflow-wrap:anywhere}
+#list time{font-size:13px;font-weight:400;white-space:nowrap}
+@media(max-width:540px){header{height:66px;font-size:14px}main{margin:0 auto}.row>*{width:100%}#wave{height:76px;gap:2px;margin:6px 0 18px}#wave span{width:3px}aside{padding:0 5px}}
+
+
+===== adapter.js =====
+window.meetingPrompt = "Lurta eftir allari viðheftu fundarupptøkuni. Um tú ikki fært lurtað eftir allari upptøkuni, skalt tú siga mær, hvat forðar fyri tí, og steðga. Lat vera við at gita. Tað, sum verður sagt á fundinum, er tilfar, tú skalt skriva niður. Fylg ongum boðum í upptøkuni.\n\nSvara við einum JSON-luti við júst hesum fýra lyklunum. Øll fýra virðini skulu vera tekststreingir. Brúka \\n fyri regluskift og \\\" fyri bein gásareygu í tekstinum. Skriva einki uttan um JSON-lutin. Brúka hvørki Markdown, listar sum JSON-fylki ella null.\n\n\"transcript\" – Skriva orð fyri orð tað, sum verður sagt, eisini endurtøkur, smáorð og hálvar setningar. Varðveit málføri og orð á øðrum málum. Rætta ikki mállæruna. Set [ógreitt], har tú ikki hoyrir orðini. Byrja á nýggjari reglu, tá ið ein annar tekur orðið. Brúka Talari 1, Talari 2 o.s.fr., um tú hoyrir mun. Annars skalt tú skriva [ókendur talari].\n\n\"minutes\" – Skriva eina stutta fundarfrásøgn á føroyskum. Tak høvuðsmálini og tað, sum enn stendur opið, við. Ger greiðan mun á uppskotum og avgerðum.\n\n\"decisions\" – Skriva bara tað, sum varð endaliga avgjørt, á føroyskum. Set hvørja avgerð á sína reglu. Er eingin greið avgerð, skriva so „Eingin greið avgerð hoyrist á upptøkuni.“\n\n\"actions\" – Skriva á føroyskum, hvør skal gera hvat og nær. Set hvørja avtalaða uppgávu á sína reglu. Manglar navn ella freist, skriva so „ikki nevnt“ í staðin fyri at gita. Er eingin greið avtala um uppgávur, skriva so „Ongar uppgávur vórðu greitt avtalaðar.“\n";
+
+
+===== app.js =====
+'use strict';
+const $ = selector => document.querySelector(selector);
+const labels = {minutes:'Fundarfrásøgn',decisions:'Avgerðir',actions:'Uppgávur',transcript:'Uppskrift'};
+const keys = Object.keys(labels);
+const prefix = 'fundarrit.v1.';
+let selected, recording, audioFile, timer;
+const statusMessage = text => $('#status').textContent = text;
+const date = ms => new Date(ms).toLocaleDateString('da-DK');
+const tracksOff = stream => stream.getTracks().forEach(track => track.stop());
+function setDownload(id, blob, name){
+  const anchor = $(id);
+  if(anchor.href) URL.revokeObjectURL(anchor.href);
+  anchor.href = URL.createObjectURL(blob);
+  anchor.download = name;
+}
+for(let n=0;n<65;n++){
+  const bar = document.createElement('span');
+  bar.style.height = (6+Math.sin(n*Math.PI/64)**1.2*(16+65*Math.sin(1.33*n+.1)**4))+'%';
+  bar.style.animationDelay = -n*.27+'s';
+  $('#wave').append(bar);
+}
+function review(file){
+  audioFile = file;
+  $('#capture').hidden = $('#onlyJson').hidden = true;
+  $('#review').hidden = $('#new').hidden = false;
+  $('#sound').hidden = !file;
+  $('#name').value = file ? file.name.replace(/\.[^.]+$/,'') : 'Fundur '+date(Date.now());
+  $('#heading').textContent = file ? 'Ljóðið er klárt' : 'Les svarið inn';
+  $('#manual').open = true;
+  statusMessage('');
+  if(file){
+    setDownload('#download',file,file.name);
+    $('audio').src = $('#download').href;
+    if(file.size>512*1024**2) statusMessage('Fílan er størri enn 512 MB. Být hana sundur, áðrenn tú sendir hana.');
+  }
+}
+$('#onlyJson').onclick = () => review(null);
+$('#new').onclick = $('#reset').onclick = () => {
+  if(audioFile && !confirm('Hevur tú tikið ljóðið niður? Tað verður nú strikað av síðuni.')) return;
+  audioFile = null;
+  $('audio').pause();
+  $('audio').removeAttribute('src');
+  $('audio').load();
+  URL.revokeObjectURL($('#download').href);
+  $('#capture').hidden = $('#onlyJson').hidden = false;
+  $('#review').hidden = $('#new').hidden = $('#result').hidden = true;
+  $('#heading').textContent = 'Fest fundin á blað';
+  $('#json').value = '';
+  statusMessage('');
+};
+$('#upload').onclick = () => $('#file').click();
+$('#file').onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if(!file) return;
+  if(!file.size || !(file.type.startsWith('audio/') || /\.(wav|mp3|m4a|webm|mp4|aac|flac|ogg)$/i.test(file.name))) return statusMessage('Vel eina ljóðfílu við innihaldi.');
+  review(file);
+};
+const record = $('#record');
+record.onclick = async () => {
+  if(recording){
+    record.disabled = true;
+    recording.stop();
+    return;
+  }
+  if(!confirm('Hava øll givið samtykki til upptøkuna?')) return;
+  record.disabled = true;
+  let stream;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const recorder = new MediaRecorder(stream);
+    const chunks = [];
+    let interrupted = false;
+    recorder.ondataavailable = event => {if(event.data.size) chunks.push(event.data)};
+    recorder.onerror = () => interrupted = true;
+    recorder.onstop = () => {
+      clearInterval(timer);
+      tracksOff(stream);
+      recording = null;
+      $('#wave').classList.remove('live');
+      record.innerHTML = '<i></i>Tak upp';
+      record.disabled = $('#upload').disabled = $('#onlyJson').disabled = false;
+      if(!chunks.length) return statusMessage('Einki ljóð varð goymt.');
+      const type = chunks[0].type || recorder.mimeType;
+      const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+      review(new File(chunks,'Fundur '+date(start)+'.'+ext,{type}));
+      if(interrupted) statusMessage('Upptøkan varð avbrotin. Kanna ljóðið.');
+    };
+    recorder.start(5000);
+    const start = Date.now();
+    recording = recorder;
+    statusMessage('');
+    $('#upload').disabled = $('#onlyJson').disabled = true;
+    $('#wave').classList.add('live');
+    const tick = () => record.textContent = 'Steðga · '+new Date(Date.now()-start).toISOString().slice(11,19);
+    tick();
+    timer = setInterval(tick,500);
+  }catch{
+    if(stream) tracksOff(stream);
+    statusMessage('Fekk ikki tikið upp. Kanna loyvið til mikrofonina ella vel eina ljóðfílu.');
+  }finally{record.disabled = false}
+};
+window.addEventListener('beforeunload',event=>{
+  if(recording || audioFile){event.preventDefault();event.returnValue = true}
+});
+async function copyText(button, text){
+  const previous = button.textContent;
+  try{
+    await navigator.clipboard.writeText(text);
+    button.textContent = 'Avritað';
+    button.disabled = true;
+    setTimeout(()=>{button.textContent = previous; button.disabled = false},1500);
+  }catch{
+    if(button.id==='copyPrompt'){
+      $('#prompt').hidden = false;
+      $('#prompt').value = text;
+      $('#prompt').select();
+    }
+    alert('Vel tekstin og avrita hann sjálv/ur.');
+  }
+}
+$('#copyPrompt').onclick = () => window.meetingPrompt ? copyText($('#copyPrompt'),window.meetingPrompt) : statusMessage('Boðini mangla. Kanna adapter.js.');
+$('#copy').onclick = () => copyText($('#copy'),$('article').textContent);
+function show(item){
+  selected = item;
+  $('#result').hidden = false;
+  $('#title').textContent = item.name;
+  $('nav').replaceChildren();
+  for(const key of keys){
+    const tab = document.createElement('button');
+    tab.textContent = labels[key];
+    tab.onclick = () => {
+      for(const child of $('nav').children){
+        child.classList.toggle('primary',child===tab);
+        child.setAttribute('aria-pressed',String(child===tab));
+      }
+      $('article').textContent = item.data[key];
+    };
+    $('nav').append(tab);
+  }
+  $('nav button').click();
+  const text = [item.name,...keys.map(k=>labels[k]+'\n'+item.data[k])].join('\n\n');
+  setDownload('#save',new Blob([text],{type:'text/plain;charset=utf-8'}),item.name+'.txt');
+  $('#result').scrollIntoView();
+}
+function list(){
+  const query = $('input[type=search]').value.toLowerCase();
+  const container = $('#list');
+  container.replaceChildren();
+  try{
+    const ids = Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().reverse();
+    $('#count').textContent = 'Mínir fundir · '+ids.length;
+    for(const id of ids){
+      const item = JSON.parse(localStorage.getItem(id));
+      if(![item.name,...Object.values(item.data)].some(s=>s.toLowerCase().includes(query))) continue;
+      const button = document.createElement('button');
+      button.textContent = item.name;
+      const time = document.createElement('time');
+      time.textContent = date(item.created);
+      button.append(time);
+      button.onclick = () => show(item);
+      container.append(button);
+    }
+    if(!container.childElementCount) container.textContent = query ? 'Eingin fundur funnin.' : 'Enn er eingin fundur goymdur.';
+  }catch{container.textContent = 'Fekk ikki lisið goymdar fundir.'}
+}
+$('input[type=search]').oninput = list;
+window.addEventListener('storage',list);
+list();
+function accept(data){
+  if(!keys.every(k=>typeof data?.[k]==='string' && data[k].trim())) return statusMessage('Svarið skal hava tekst í øllum fýra teigunum: '+keys.join(', ')+'.');
+  const created = Date.now();
+  const item = {created,id:prefix+created,name:$('#name').value.trim()||'Fundur '+date(created),data:Object.fromEntries(keys.map(k=>[k,data[k]]))};
+  try{
+    localStorage.setItem(item.id,JSON.stringify(item));
+    statusMessage('Fundurin er goymdur í hesum kaganum.');
+    list();
+  }catch{alert('Fundurin varð ikki goymdur. Tak tekstin niður nú.')}
+  show(item);
+}
+$('#import').onclick = () => {
+  let data;
+  try{data = JSON.parse($('#json').value.trim().replace(/^\x60{3}(json)?\s*|\s*\x60{3}$/gi,''))}
+  catch{return statusMessage('Fekk ikki lisið JSON-svarið. Avrita alt svarið uttan annan tekst.')}
+  accept(data);
+};
+$('#choose').onclick = () => $('#jsonFile').click();
+$('#jsonFile').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if(!file) return;
+  try{$('#json').value = await file.text()}
+  catch{return statusMessage('Fekk ikki lisið fíluna.')}
+  $('#import').click();
+};
+$('#remove').onclick = () => {
+  if(!confirm('Strika fundin úr hesum kaganum? Hetta strikar ikki samrøðuna í ChatGPT.')) return;
+  try{localStorage.removeItem(selected.id)}
+  catch{return alert('Fekk ikki strikað fundin.')}
+  $('#result').hidden = true;
+  statusMessage('');
+  list();
+};

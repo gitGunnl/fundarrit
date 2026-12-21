@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fo">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundarrit</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="adapter.js"></script>
+<script defer src="app.js"></script>
+<header><strong><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 15v6m6-12v18m6-23v28m6-20v12m6-9v6"/></svg>Fundarrit</strong><a href="#history" id="count">Mínir fundir</a></header>
+<main>
+<section id="studio">
+<small id="kicker">NÝGGJUR FUNDUR</small>
+<h1 id="heading">Fest fundin á blað</h1>
+<p>Tak upp ella vel eina ljóðfílu og send hana sjálv/ur til ChatGPT Work. Fá fundarfrásøgn, avgerðir, uppgávur og alt, sum varð sagt, á skrift.</p>
+<div id="capture">
+<div id="wave" aria-hidden="true"></div>
+<div class="row">
+<button id="record" class="primary"><i></i>Tak upp</button>
+<button id="upload">↑ &nbsp; Vel ljóðfílu</button>
+<input hidden type="file" id="file" accept="audio/*,.m4a,.webm,.mp3,.wav,.ogg,.mp4">
+</div>
+<p id="hint">Fá samtykki frá øllum, áðrenn tú tekur upp ella deilir ljóð. Halt síðuna opna og skíggjan tendraðan, meðan tú tekur upp.</p>
+</div>
+<div id="review" hidden>
+<label for="name">Heiti á fundi</label>
+<input id="name" maxlength="150">
+<div id="sound">
+<audio controls></audio>
+<div class="row"><a id="download" class="button">Tak ljóð niður</a><button id="reset">Byrja av nýggjum</button></div>
+<p>Ljóðið hvørvur av síðuni, tá ið tú byrjar av nýggjum ella letur síðuna aftur. Tak ljóðið niður fyrst.</p>
+</div>
+<details open id="manual">
+<summary>Brúka ChatGPT Work</summary>
+<p>Tak ljóðið niður og avrita boðini. Lat eina nýggja samrøðu upp í ChatGPT Work, vel GPT-6.3 Astra og send ljóðfíluna saman við boðunum. Set JSON-svarið inn her ella vel JSON-fíluna.</p>
+<button id="copyPrompt">Avrita boðini</button>
+<textarea id="prompt" readonly aria-label="Boð til ChatGPT" hidden></textarea>
+<textarea id="json" placeholder="Set JSON-svarið inn her" aria-label="JSON-svar"></textarea>
+<div class="row"><button class="primary" id="import">Les svarið inn</button><button id="choose">Vel JSON-fílu</button><input hidden type="file" id="jsonFile" accept=".json,application/json"></div>
+</details>
+</div>
+<button hidden id="new">Nýggjur fundur</button><button id="onlyJson" class="text">Les svar frá ChatGPT inn</button>
+<p role="status" id="status"></p>
+</section>
+<section id="result" hidden>
+<small>UPPSKOT</small>
+<h2 id="title"></h2>
+<p>Les eftir og kanna serliga nøvn, tøl og avgerðir.</p>
+<nav aria-label="Fundarskjøl"></nav>
+<article></article>
+<div class="row"><button id="copy">Avrita tekst</button><a class="button" id="save">Tak alt niður (.txt)</a><button id="remove">Strika</button></div>
+</section>
+<aside><b>Brúka bert Fundarrit til fundir uttan trúnaðarupplýsingar.</b> Tá ið tú sendir ljóð til ChatGPT, verður tað viðgjørt har. Teksturin verður goymdur í hesum kaganum og kann lesast av øðrum, sum brúka sama kagaprofil. <a href="mailto:info@vitlikisstovan.fo" target="_blank" rel="noopener noreferrer">Set teg í samband við Vitlíkisstovuna</a>, um tær tørvar eina trygga fundarloysn.</aside>
+<section id="history"><h2>Mínir fundir</h2>
+<input type="search" placeholder="Leita í heitum og teksti" aria-label="Leita í fundum">
+<div id="list"></div>
+<p>Fundirnir eru bert goymdir í hesum kaganum. Teir hvørva, um tú strikar dátur fyri síðuna.</p>
+</section>
+</main>
+<footer>Gjørt av <a href="https://vitlikisstovan.fo/" rel="noreferrer">Vitlíkisstovuni</a></footer>
+</html>
