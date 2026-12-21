@@ -14,8 +14,11 @@
 <p>Tak upp ella vel eina ljóðfílu og send hana sjálv/ur til ChatGPT Work. Fá fundarfrásøgn, avgerðir, uppgávur og alt, sum varð sagt, á skrift.</p>
 <div id="capture">
 <div id="wave" aria-hidden="true"></div>
+<p id="level" role="status" hidden></p>
+<label id="haptics" hidden><input type="checkbox" id="buzz" autocomplete="off"> Stuttur titringur, tá ið ljóð hoyrist aftur eftir tøgn</label>
 <div class="row">
 <button id="record" class="primary"><i></i>Tak upp</button>
+<button id="pause" hidden>Halt steðg</button>
 <button id="upload">↑ &nbsp; Vel ljóðfílu</button>
 <input hidden type="file" id="file" accept="audio/*,.m4a,.webm,.mp3,.wav,.ogg,.mp4">
 </div>

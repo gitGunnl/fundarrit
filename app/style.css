@@ -18,9 +18,13 @@ p,aside,footer{color:#506462;font-size:14px}
 #studio>p:first-of-type{font-size:17px}
 #wave{display:flex;align-items:center;justify-content:center;height:100px;gap:4px;margin:14px 0 24px}
 #wave span{width:5px;border-radius:6px;background:#62b99e}
-.live span{animation:pulse .9s infinite alternate}
-@keyframes pulse{to{transform:scaleY(.18)}}
-@media(prefers-reduced-motion:reduce){.live span{animation:none}}
+#wave.live span{height:100%!important;transform:scaleY(.04)}
+#wave.clip span{background:#bd4524}
+#studio #level{color:var(--green);font-weight:600}
+#studio #level.warn{color:#9b4223}
+#haptics{display:block;margin-bottom:14px;font-size:14px}
+#buzz{width:auto;margin:0 5px 0 0;accent-color:var(--green)}
+#record{font-variant-numeric:tabular-nums}
 .row,nav{flex-wrap:wrap;justify-content:center}
 button,.button,input,textarea{font:inherit;display:inline-block;border:1px solid var(--line);background:white;padding:12px 18px;border-radius:14px;color:inherit}
 button,.button{font-weight:600;cursor:pointer;text-decoration:none}

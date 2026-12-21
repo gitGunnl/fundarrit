@@ -4,7 +4,11 @@ A private Faroese meeting notebook for ChatGPT Sites, by [Vitlíkisstovan](https
 
 ## Build a personal copy
 
-Create a new **private** static ChatGPT Site. Copy the four files in `app/` unchanged into its static root. Serve index.html on HTTPS. Keep the MIT notice, Faroese wording and discreet footer. Check that the page loads, the recording and import controls work, and the Site is private before sharing its link with its owner. Never publish their meeting data.
+Create a new **private** static ChatGPT Site. Use the public [source bundle](https://gitgunnl.github.io/fundarrit/source.txt) directly over HTTPS. Each divider names a file. Copy each file body unchanged to the static root. The same four files are in `app/`. The person requesting the app needs no GitHub account, clone, file download, access token or server setup. Serve index.html on HTTPS. Keep the MIT notice, Faroese wording and discreet footer. Check that the page loads, the recording and import controls work, and the Site is private before sharing its link with its owner. Never publish their meeting data.
+
+## Recorder behavior
+
+Use a scrolling 65-bar history of measured microphone levels. Show elapsed recording time excluding pauses. Warn about a muted microphone, three seconds of silence or very low input, and peaks near clipping. Keep status text usable with reduced motion. If vibration is supported and explicitly enabled, request one brief 25 ms pulse when sound returns after three quiet seconds, at most once per 15 seconds. Never play feedback through speakers. Request a screen wake lock when supported. Release the microphone, meter and wake lock on stop. Save the audio before leaving the page.
 
 ## Audio workflow
 
