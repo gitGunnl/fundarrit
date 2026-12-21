@@ -1690,7 +1690,7 @@ Varðveit somu privatu síðu, somu slóð og somu atgongd. Ger ikki eina nýggj
   stop.onclick=()=>end('Bíðað verður ikki longur. Steðga hjálparforritinum í Terminal, um tað framvegis koyrir. Fílurnar eru enn í mappuni.');
   window.stopHandoff=()=>{end('');section.open=false};
   const sync=()=>{section.hidden=!audioFile};
-  new MutationObserver(sync).observe($('#sound'),{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(sync).observe($('#review'),{attributes:true,attributeFilter:['hidden']});
   sync();
   async function write(folder,name,data){
     const handle=await folder.getFileHandle(name,{create:true});
